@@ -1,0 +1,11 @@
+# nexxo-fp: be1e0835
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store

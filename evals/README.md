@@ -1,0 +1,18 @@
+<!-- nexxo-fp: 3091e42b -->
+# Evaluations
+
+How agent-written code is checked before it is trusted. Each layer names the ACs it proves.
+
+| Layer | What it checks | Runs |
+|---|---|---|
+| Gate self-tests | The fingerprint, commit, agent-log and spec-reference gates block what they should (`scripts/test-gates.sh`). | CI |
+| AC unit tests | One or more tests per AC, named with the AC ID. | CI, every worker brief |
+| Ledger invariants | Property test: random sequences of transfers keep every entry balanced and every balance equal to the sum of its postings (AC-LED-02, AC-LED-03). | CI |
+| Idempotency and concurrency | Same key retried N times moves money once; N parallel transfers from one account never overdraw it (AC-TRF-01, AC-TRF-02). | CI |
+| Audit chain | Tampering with any audit row is detected by verify (AC-AUD-01). | CI |
+| Auth | 401/403 on every protected route, session cookie flags, rate limit (AC-AUTH-01 to 04). | CI |
+| Static money check | No floating-point types or `parseFloat`/`Number()` on amount fields in the diff. | CI |
+| End to end | Sign up, top up, send, see history on the deployed app. | Before submission |
+| Independent review | A fresh agent reviews each merged task against its brief and ACs, without the author's reasoning. | Per task |
+
+Test files live next to the code they test; this folder holds cross-cutting evals once the stack is chosen.

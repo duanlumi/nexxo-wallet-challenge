@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# nexxo-fp: 6fa8b141
+# commit-msg · Conventional Commits + "Agent: <tool> / <model>" last line (AGENTS.md rule 3), AC references.
+# Install once: git config core.hooksPath .githooks   Never bypass with --no-verify.
+ROOT="$(git rev-parse --show-toplevel)"
+bash "$ROOT/scripts/check-commit-msg.sh" "$1" || exit 1
+exec bash "$ROOT/scripts/check-spec-refs.sh" --staged --msg-file "$1"

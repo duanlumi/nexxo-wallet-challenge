@@ -1,0 +1,51 @@
+<!-- nexxo-fp: edcf6d74 -->
+# Wallet specification
+
+Single source of truth for behaviour. Every AC has an ID; tests carry the ID in their names; app commits list the
+IDs they cover (`Covers: AC-LED-01`). `scripts/check-spec-refs.sh` only accepts IDs that appear as table rows below.
+Change an AC by adding a new row and marking the old one "Superseded by ...", never by rewriting it.
+
+Status: **draft**. The rows marked *Pending decision* wait on the decisions listed in the README.
+
+## Scope
+
+Users sign up, hold a balance in one currency, send money to other users by email or handle, and see their history.
+Balances come from a double-entry ledger. A seeded "funding" account lets a new user top up test money.
+
+Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin UI.
+
+## Ledger
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-LED-01 | Amounts are stored and computed as integers in minor units; the API carries them as strings of digits. A request with a decimal point, exponent or negative transfer amount is rejected with 422. |
+| AC-LED-02 | Every journal entry has at least two postings and the sum of its postings is exactly zero; the database refuses an unbalanced entry (constraint or deferred check), not only the application. |
+| AC-LED-03 | A user's balance equals the sum of postings on their account; the cached balance, if any, always matches it (checked by an eval over random transfers). |
+| AC-LED-04 | Journal entries and postings are never updated or deleted; a correction is a new reversing entry that references the original. |
+| AC-LED-05 | A transfer that would take the sender below zero is rejected and writes nothing. |
+
+## Transfers
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-TRF-01 | `POST /transfers` requires an `Idempotency-Key`. The same key with the same body returns the first result and moves money once; the same key with a different body returns 409. |
+| AC-TRF-02 | Concurrent transfers from one account never overdraw it and never lose an update (row lock or serializable transaction; checked by a concurrency eval). |
+| AC-TRF-03 | A transfer to oneself or to an unknown recipient is rejected and writes nothing. |
+| AC-TRF-04 | A transfer is atomic: the journal entry, postings, balance changes and audit record commit together or not at all. |
+
+## History and audit
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-HIS-01 | A user sees their own transfers, newest first, with amount, counterparty, time and running balance; never another user's. |
+| AC-AUD-01 | Every money change and every sign-in event appends an audit record; each record stores the SHA-256 of the previous record, and a verify command reports the first broken link. |
+
+## Authentication
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-AUTH-01 | Every money and history endpoint rejects an unauthenticated request with 401 and another user's resource with 403 or 404. |
+| AC-AUTH-02 | The user identity comes from the server-side session only, never from a request parameter. |
+| AC-AUTH-03 | Sessions are random, at least 128 bits, stored hashed on the server, sent in an `HttpOnly; Secure; SameSite=Lax` cookie, and revocable on sign-out. |
+| AC-AUTH-04 | Sign-in attempts are rate limited per account and per IP. |
+| AC-AUTH-05 | *Pending decision (README, D-2):* the sign-in method and its credential storage. |

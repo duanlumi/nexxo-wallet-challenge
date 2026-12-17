@@ -1,0 +1,48 @@
+# nexxo-fp: ea1789b8
+# Agent rules (AGENTS.md) and repository hygiene. Read-only, pinned actions, no stored credentials.
+name: gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find base commit
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then BASE="$PR_BASE"; else BASE="$PUSH_BEFORE"; fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            # First push: check from the empty tree so the root commit is included.
+            BASE="$(git hash-object -t tree /dev/null)"
+          fi
+          echo "sha=$BASE" >> "$GITHUB_OUTPUT"
+      - name: Gate self-tests
+        run: bash scripts/test-gates.sh
+      - name: Candidate code passes Luhn
+        run: python3 scripts/fingerprint.py code
+      - name: Fingerprints on every tracked file
+        run: python3 scripts/fingerprint.py check --all
+      - name: Hygiene
+        run: bash scripts/check-repo-hygiene.sh --all
+      - name: Commit messages (Conventional Commits + Agent line)
+        run: bash scripts/check-commit-msg.sh --range "${{ steps.base.outputs.sha }}..HEAD"
+      - name: App commits cite acceptance criteria
+        run: bash scripts/check-spec-refs.sh --range "${{ steps.base.outputs.sha }}..HEAD"
+      - name: agent-log is append-only
+        run: bash scripts/check-agent-log.sh --range "${{ steps.base.outputs.sha }}..HEAD"

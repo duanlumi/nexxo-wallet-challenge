@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# nexxo-fp: bb0f079d
+# pre-commit · hygiene, fingerprints (AGENTS.md rule 1), append-only agent-log (rule 2).
+# Install once: git config core.hooksPath .githooks   Never bypass with --no-verify.
+ROOT="$(git rev-parse --show-toplevel)"
+rc=0
+bash "$ROOT/scripts/check-repo-hygiene.sh" --staged || rc=1
+python3 "$ROOT/scripts/fingerprint.py" check --staged || rc=1
+bash "$ROOT/scripts/check-agent-log.sh" --staged || rc=1
+exit "$rc"
