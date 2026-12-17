@@ -14,6 +14,9 @@
 //    `accountMaxFailures` failures inside `accountWindowMs`, further attempts for it get 429 until the window passes.
 //    This is database-backed so it holds across processes. Trade-off: someone who knows a credential ID can lock
 //    that account out for the window; they still cannot sign in.
+// Audit (AC-AUD-01): sign-up and sign-in success are appended to the audit chain in the same transaction as the
+// user or session rows; a failed sign-in for a known credential appends `sign_in_failed` (unknown credentials are not
+// audited, so anonymous traffic cannot grow the chain).
 // Failure answers never say which check failed. Tokens and challenges are never logged.
 import {
   generateAuthenticationOptions,
@@ -27,6 +30,7 @@ import { randomUUID } from 'node:crypto';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance, FastifyReply, preHandlerAsyncHookHandler } from 'fastify';
 import type pg from 'pg';
+import { appendAudit, type AuditEvent } from '../audit/audit.ts';
 import { createUserAccount } from '../ledger/ledger.ts';
 import { consumeChallenge, issueChallenge } from './challenges.ts';
 import {
@@ -91,6 +95,36 @@ function parseCeremonyBody<T extends { id: string; response: { clientDataJSON: s
 function uniqueViolation(err: unknown): string | null {
   if (isObject(err) && err.code === '23505' && typeof err.constraint === 'string') return err.constraint;
   return null;
+}
+
+async function auditInTransaction(pool: pg.Pool, event: AuditEvent): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await appendAudit(client, event);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function createSessionWithAudit(pool: pg.Pool, userId: string): Promise<string> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const token = await createSession(client, userId);
+    await appendAudit(client, { kind: 'sign_in', actorUserId: userId, data: {} });
+    await client.query('COMMIT');
+    return token;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function authRoutes(
@@ -171,6 +205,7 @@ export async function authRoutes(
       );
       const accountId = await createUserAccount(client, consumed.userId);
       const token = await createSession(client, consumed.userId);
+      await appendAudit(client, { kind: 'sign_up', actorUserId: consumed.userId, data: { handle: consumed.handle } });
       await client.query('COMMIT');
       setSessionCookie(reply, token);
       return reply.code(201).send({ handle: consumed.handle, accountId });
@@ -233,6 +268,7 @@ export async function authRoutes(
         limits.accountWindowMs,
       ]);
       await pool.query('INSERT INTO signin_failures (credential_id) VALUES ($1)', [credentialId]);
+      await auditInTransaction(pool, { kind: 'sign_in_failed', actorUserId: row.user_id, data: {} });
       return ceremonyFailed(reply);
     };
 
@@ -265,7 +301,8 @@ export async function authRoutes(
     ]);
     if (updated.rowCount !== 1) return fail();
 
-    const token = await createSession(pool, row.user_id);
+    // AC-AUD-01: the session and its audit record commit together.
+    const token = await createSessionWithAudit(pool, row.user_id);
     const who = await pool.query<{ handle: string; account_id: string }>(
       `SELECT u.handle, a.id AS account_id FROM users u JOIN accounts a ON a.owner_id = u.id WHERE u.id = $1`,
       [row.user_id],

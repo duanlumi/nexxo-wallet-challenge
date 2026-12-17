@@ -50,6 +50,7 @@ Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin
 | AC-TRF-02 | Concurrent transfers from one account never overdraw it and never lose an update (row lock or serializable transaction; checked by a concurrency eval). |
 | AC-TRF-03 | A transfer to oneself or to an unknown recipient is rejected and writes nothing. |
 | AC-TRF-04 | A transfer is atomic: the journal entry, postings, balance changes and audit record commit together or not at all. |
+| AC-TRF-05 | The `Idempotency-Key` header of `POST /transfers` and `POST /topups` is 1 to 128 characters of `A-Z a-z 0-9 _ . : -`; a missing or invalid key returns 422 and writes nothing. Keys are scoped to the signed-in user. A replay carries the header `Idempotent-Replay: true`. A rejected request stores no key, so the same key can be retried. |
 
 ## History and audit
 

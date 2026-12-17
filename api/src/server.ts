@@ -8,6 +8,9 @@ import type pg from 'pg';
 import fastifyCookie from '@fastify/cookie';
 import { authRoutes, type AuthConfig, type AuthLimits } from './auth/routes.ts';
 import { createAuthGuard } from './auth/session.ts';
+import { historyRoutes } from './money/history.ts';
+import { topupRoutes } from './money/topups.ts';
+import { transferRoutes } from './money/transfers.ts';
 import { healthRoutes } from './routes/health.ts';
 
 export interface AppDeps {
@@ -31,6 +34,9 @@ export async function buildApp({ pool, webDir = WEB_DIR, logger = false, auth, a
     async (api) => {
       healthRoutes(api, pool);
       await authRoutes(api, pool, auth, requireAuth, authLimits);
+      transferRoutes(api, pool, requireAuth);
+      topupRoutes(api, pool, requireAuth);
+      historyRoutes(api, pool, requireAuth);
     },
     { prefix: '/api' },
   );
