@@ -4,8 +4,8 @@
 A small wallet: users hold a balance, send money to each other and see their history, backed by a double-entry
 ledger. Built for the Nexxo technical test, AI first: agents write the code, under the rules in `AGENTS.md`.
 
-Status: **scaffold**. Process, gates, spec and the project skeleton (health check, migrations, CI) are in place;
-the wallet features are not written yet.
+Status: **feature complete, not yet deployed**. Sign up and sign in with a passkey, top up test dollars, send
+money by handle, see history. Every acceptance criterion in `docs/spec.md` has tests that carry its ID.
 
 ## Run it
 
@@ -31,6 +31,20 @@ npm run check      # type-check, tests, build: what CI runs
 
 See `docs/spec.md`. In: sign-up and sign-in, balance in USD, test-money top-up, transfers, history, audit chain. Out: real payment rails,
 cards, multiple currencies, KYC, admin.
+
+## How money is handled
+
+- Amounts are `BIGINT` cents in PostgreSQL, `bigint` in TypeScript and digit strings in JSON; the web app turns
+  `10.50` into `"1050"` by string handling. No floating point anywhere on the money path.
+- Every transfer and top-up is one balanced journal entry. The database itself refuses an unbalanced entry, a user
+  balance below zero, and any UPDATE or DELETE on the journal (`api/migrations/0001_ledger.sql`).
+- `POST /api/transfers` and `POST /api/topups` require an `Idempotency-Key`. A retry with the same key and body
+  returns the first result and moves nothing; the same key with another body gets 409. The key, the money and the
+  audit record commit in one transaction.
+- Concurrency: accounts are locked in id order, so parallel and crossing transfers neither overdraw nor deadlock
+  (tested with parallel requests).
+- Audit: every money change and sign-in event appends a record holding the SHA-256 of the previous one.
+  `DATABASE_URL=... node api/src/audit/verify.ts` reports the first broken link.
 
 ## How the agents work
 
@@ -58,8 +72,12 @@ Passkeys only (`docs/adr/0003-sign-in-with-passkeys.md`).
 - Cryptography: the private key stays on the user's authenticator and signs a fresh 32-byte server challenge on
   each sign-in; the server checks the signature, origin and RP ID against the stored public key. Session tokens are
   256-bit random values; only their SHA-256 is stored, in an `HttpOnly; Secure; SameSite=Lax` cookie.
-- Cost: needs a browser and device with passkey support, and there is no account recovery yet.
-- With more time: a second passkey per account, recovery codes, a session list with remote sign-out.
+- Rate limits: sign-in is limited per client IP (the Fly.io proxy hop is trusted, `X-Forwarded-For` is not
+  otherwise) and per passkey (5 failures in 15 minutes).
+- Cost: needs a browser and device with passkey support, and there is no account recovery yet. Someone who knows a
+  passkey's credential ID can lock that account's sign-in for 15 minutes, without being able to sign in.
+- With more time: a second passkey per account, recovery codes, a session list with remote sign-out, a shared
+  rate-limit store across app instances, and a cleanup job for expired sessions and challenges.
 
 ## Where I stepped in
 
