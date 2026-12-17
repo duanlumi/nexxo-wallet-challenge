@@ -74,3 +74,15 @@ Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin
 | AC-AUTH-09 | A successful sign-up creates the user, their passkey and their USD account (balance 0) in one transaction, and signs them in. |
 | AC-AUTH-10 | `GET /me` returns the signed-in user's handle and account ID; without a valid session it returns 401. `POST /auth/sign-out` revokes the session, after which the same cookie gets 401. |
 | AC-AUTH-11 | When the stored or the received signature counter is non-zero, a sign-in whose received counter is not greater than the stored one returns 401 and creates no session (possible cloned authenticator, as in WebAuthn Level 3, step "signCount"). Two zero counters are accepted. |
+| AC-AUTH-12 | The per-IP sign-in limit keys on the client address. By default `X-Forwarded-For` is ignored, so a client cannot choose its address; with `TRUST_PROXY_HOPS=1` (behind the Fly.io proxy) it uses the address the proxy appended, the last entry of `X-Forwarded-For`. |
+
+## Web app
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-WEB-01 | A signed-out visitor sees sign-up (handle field, lower-cased as typed, checked against AC-AUTH-06 before sending) and a one-tap "Sign in with a passkey" button; API errors are shown in plain words next to the form. |
+| AC-WEB-02 | A signed-in user sees their handle, balance in dollars with two decimals, a top-up form, a send form, their history and a sign-out button; the app checks `GET /me` on load and after sign-out shows the signed-out screen. |
+| AC-WEB-03 | Dollar input such as `10`, `10.5` or `10.50` becomes the cents string `"1050"` by string handling only (no floating point); more than two decimals, signs, exponents, separators or empty input are refused before sending. |
+| AC-WEB-04 | Each top-up or send attempt gets one random `Idempotency-Key`; a network retry of that attempt reuses the key, and a new attempt gets a new key. After success the balance and history refresh. |
+| AC-WEB-05 | History lists entries newest first with direction, amount, counterparty (or "Top-up"), local time and balance after, and loads older entries on request. |
+

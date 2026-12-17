@@ -22,12 +22,26 @@ export interface AppDeps {
   auth: AuthConfig;
   /** Rate-limit overrides, for tests. */
   authLimits?: AuthLimits;
+  /**
+   * Proxy hops to trust for the client address (AC-AUTH-12). 0 ignores X-Forwarded-For, so a client cannot choose
+   * its own IP; 1 behind the Fly.io proxy takes the address the proxy appended.
+   */
+  trustProxyHops?: number;
 }
 
 export const WEB_DIR = path.join(import.meta.dirname, '..', '..', 'dist', 'web');
 
-export async function buildApp({ pool, webDir = WEB_DIR, logger = false, auth, authLimits }: AppDeps): Promise<FastifyInstance> {
-  const app = Fastify({ logger });
+export async function buildApp({
+  pool,
+  webDir = WEB_DIR,
+  logger = false,
+  auth,
+  authLimits,
+  trustProxyHops = 0,
+}: AppDeps): Promise<FastifyInstance> {
+  // Trust the first `trustProxyHops` addresses counted from the socket; the next one is the client.
+  const trustProxy = trustProxyHops > 0 ? (_address: string, hop: number) => hop < trustProxyHops : false;
+  const app = Fastify({ logger, trustProxy });
   await app.register(fastifyCookie);
   const requireAuth = createAuthGuard(pool);
   await app.register(
