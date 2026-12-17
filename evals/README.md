@@ -13,7 +13,7 @@ How agent-written code is checked before it is trusted. Each layer names the ACs
 | Audit chain | Tampering with any audit row is detected by verify (AC-AUD-01). | CI |
 | Auth | 401/403 on every protected route, session cookie flags, rate limit (AC-AUTH-01 to 04); passkey sign-up and sign-in with a software authenticator, including wrong, reused or expired challenge, wrong origin, bad signature and replayed counter (AC-AUTH-06 to 08). | CI |
 | Static money check | No floating-point types or `parseFloat`/`Number()` on amount fields in the diff. | CI |
-| End to end | Sign up, top up, send, see history on the deployed app. | Before submission |
+| End to end | Sign up, top up, send, see history on the deployed app (`node evals/live-smoke.ts`, software passkey). | After each deploy |
 | Independent review | A fresh agent reviews each merged task against its brief and ACs, without the author's reasoning. | Per task |
 
 Test files live next to the code they test; this folder holds cross-cutting evals once the stack is chosen.

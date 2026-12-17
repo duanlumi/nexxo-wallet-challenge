@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["api", "web", "vite.config.ts", "vitest.config.ts"]
+  "include": ["api", "web", "evals", "vite.config.ts", "vitest.config.ts"]
 }

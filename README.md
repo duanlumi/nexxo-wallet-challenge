@@ -4,10 +4,15 @@
 A small wallet: users hold a balance, send money to each other and see their history, backed by a double-entry
 ledger. Built for the Nexxo technical test, AI first: agents write the code, under the rules in `AGENTS.md`.
 
-Status: **feature complete, not yet deployed**. Sign up and sign in with a passkey, top up test dollars, send
+**Live:** https://nexxo-wallet-challenge.fly.dev (commit `3d0117c`, Fly.io Singapore, Managed PostgreSQL).
+Sign up needs a browser with passkey support (current Chrome, Safari, Edge or Firefox).
+
+Status: **feature complete and deployed**. Sign up and sign in with a passkey, top up test dollars, send
 money by handle, see history. Every acceptance criterion in `docs/spec.md` has tests that carry its ID.
 
 ## Run it
+
+Live: https://nexxo-wallet-challenge.fly.dev. Locally:
 
 ```bash
 docker compose up --build
