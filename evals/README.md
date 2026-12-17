@@ -9,6 +9,7 @@ How agent-written code is checked before it is trusted. Each layer names the ACs
 | AC unit tests | One or more tests per AC, named with the AC ID. | CI, every worker brief |
 | Ledger invariants | Property test: random sequences of transfers keep every entry balanced and every balance equal to the sum of its postings (AC-LED-02, AC-LED-03). | CI |
 | Idempotency and concurrency | Same key retried N times moves money once; N parallel transfers from one account never overdraw it (AC-TRF-01, AC-TRF-02). | CI |
+| Top-up limits | Amount bounds, the daily limit under N parallel top-ups, idempotent retries, and the funding account equal to minus all top-ups (AC-TOP-01 to 04). | CI |
 | Audit chain | Tampering with any audit row is detected by verify (AC-AUD-01). | CI |
 | Auth | 401/403 on every protected route, session cookie flags, rate limit (AC-AUTH-01 to 04); passkey sign-up and sign-in with a software authenticator, including wrong, reused or expired challenge, wrong origin, bad signature and replayed counter (AC-AUTH-06 to 08). | CI |
 | Static money check | No floating-point types or `parseFloat`/`Number()` on amount fields in the diff. | CI |

@@ -12,7 +12,7 @@ Not yet: one command, `docker compose up` (app + PostgreSQL), once the app is wr
 
 ## Scope
 
-See `docs/spec.md`. In: sign-up and sign-in, balance, transfers, history, audit chain. Out: real payment rails,
+See `docs/spec.md`. In: sign-up and sign-in, balance in USD, test-money top-up, transfers, history, audit chain. Out: real payment rails,
 cards, multiple currencies, KYC, admin.
 
 ## How the agents work

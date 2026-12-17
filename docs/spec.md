@@ -9,7 +9,7 @@ Status: **draft**. Stack and sign-in are settled (`docs/adr/0002`, `docs/adr/000
 
 ## Scope
 
-Users sign up, hold a balance in one currency, send money to other users by handle, and see their history.
+Users sign up, hold a balance in US dollars, send money to other users by handle, and see their history.
 Balances come from a double-entry ledger. A seeded "funding" account lets a new user top up test money.
 
 Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin UI.
@@ -23,6 +23,16 @@ Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin
 | AC-LED-03 | A user's balance equals the sum of postings on their account; the cached balance, if any, always matches it (checked by an eval over random transfers). |
 | AC-LED-04 | Journal entries and postings are never updated or deleted; a correction is a new reversing entry that references the original. |
 | AC-LED-05 | A transfer that would take the sender below zero is rejected and writes nothing. |
+| AC-LED-06 | The only currency is USD and the minor unit is the cent: the API carries `"1050"` for $10.50, and the web app shows amounts as dollars with two decimals. |
+
+## Top-up
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-TOP-01 | `POST /topups` adds test money to the signed-in user's account as one balanced journal entry that debits the funding account and credits the user. It requires an `Idempotency-Key` with the same rules as AC-TRF-01 (same key and body: first result, money moves once; same key, different body: 409). |
+| AC-TOP-02 | A top-up amount below `"100"` or above `"100000"` cents ($1.00 to $1,000.00, inclusive) returns 422 and writes nothing. |
+| AC-TOP-03 | A top-up that would take the user's top-ups in the current UTC day above `"500000"` cents ($5,000.00) returns 422 and writes nothing; concurrent top-ups by one user never exceed the limit together. |
+| AC-TOP-04 | The funding account is a system account: nobody can sign in as it or send to or from it with `POST /transfers` (422), and it is the only account allowed below zero; its balance always equals minus the sum of all top-ups. |
 
 ## Transfers
 
