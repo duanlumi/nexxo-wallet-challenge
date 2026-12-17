@@ -15,7 +15,8 @@ Rule 2 of `AGENTS.md` is the rule; this skill is the procedure. One task, one ne
    `bash scripts/new-agent-log.sh <short-task-name> "<tool>" "<model>"`
    It prints `agent-log/<UTC YYYYMMDD-HHMMSS>-<short-task-name>.md`, already fingerprinted.
 2. Fill the sections, only with what you observed:
-   - **Tool and model:** your own tool and model, as the script wrote them.
+   - **Tool and model:** your own tool and the exact model ID (for example `Claude Code / claude-haiku-5-5`), as
+     the script wrote them; no display names.
    - **Task:** the task as given, in one or two sentences; name the brief if there was one.
    - **Files changed:** every path you created or edited.
    - **How I checked:** each command with its real exit code; tests named by AC ID.

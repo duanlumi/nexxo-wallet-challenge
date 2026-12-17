@@ -6,8 +6,8 @@ description: Deploy the wallet so reviewers can sign up and use it, with secrets
 
 # Deploy
 
-Rules: `AGENTS.md` ("Quality and safety"). Hosting and stack are decision D-1 in `README.md`; until an ADR records
-them, stop and ask instead of choosing a host.
+Rules: `AGENTS.md` ("Quality and safety"). Hosting and stack are decision D-1, recorded in
+`docs/adr/0002-stack-typescript-fastify-react-postgres.md` (Fly.io, app `nexxo-wallet-challenge`, `fly.toml`).
 
 ## Before deploying
 
@@ -19,7 +19,7 @@ them, stop and ask instead of choosing a host.
 
 ## Secrets
 
-- Every secret (session signing key, database URL, email provider key) is set in the host's secret or environment
+- Every secret (today only `DATABASE_URL`; sessions are random tokens, so there is no signing key) is set in the host's secret or environment
   settings, never in the repo, a Dockerfile, a log, an agent-log file or chat.
 - The repo holds only `.env.example` with names and placeholder values.
 - Generate keys with a CSPRNG (for example `openssl rand -base64 32`) directly into the host's settings; do not echo

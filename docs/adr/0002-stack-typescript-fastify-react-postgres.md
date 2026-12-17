@@ -60,3 +60,16 @@ Set up in step 0, before any feature work:
 Versions checked on the npm registry and Docker Hub 2026-12-17: typescript 7.0.2 (Apache-2.0),
 @vitejs/plugin-react 6.3.1, @types/node 26.6.12, @types/pg 8.23.1, @types/react 19.3.4, @types/react-dom 19.3.0,
 react-dom 19.3.1 (all MIT); images `node:26-slim`, `postgres:18-alpine`.
+
+## Follow-up 2026-12-17 (locks and append-only, as built)
+
+Two points of the Decision above were built differently; the code and tests are the reference:
+
+- Locks: a ledger write locks every account it touches with `SELECT ... FOR UPDATE`, in account id order, not only
+  the sender's account. The commit-time balance trigger also locks credited accounts, so locking only the sender
+  let crossing transfers deadlock (found in `lead` review, `agent-log/20261217-052723-ledger-lead.md`). A top-up
+  first locks the user's account to serialise the daily limit (AC-TOP-03).
+- Append-only: the app connects as the owner of its tables, so `REVOKE ... FROM PUBLIC` alone would not stop it.
+  `BEFORE UPDATE OR DELETE` and `BEFORE TRUNCATE` triggers refuse changes to journal entries, postings, the audit log
+  and idempotency keys for every role (`api/migrations/0001_ledger.sql`, `0003_audit_idempotency.sql`); the
+  `REVOKE` stays as a second layer for other roles.

@@ -14,7 +14,7 @@ Copy this for every task handed to a `worker`. A brief with a missing section is
 ## Example
 
 - **Goal:** post a transfer as a balanced journal entry.
-- **Inputs:** `docs/spec.md` (Ledger), `docs/adr/0002-money-model.md`.
+- **Inputs:** `docs/spec.md` (Ledger), `docs/adr/0004-usd-and-test-money-top-up.md`.
 - **Outputs:** `<ledger module path>`, `<ledger test path>`.
 - **ACs:** AC-LED-01, AC-LED-02, AC-LED-03.
 - **Check command:** `npm run typecheck && npx vitest run api/test/ledger` exits 0; no `float`/`Number(` on amounts in the diff.

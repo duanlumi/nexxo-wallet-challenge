@@ -6,7 +6,8 @@ IDs they cover (`Covers: AC-LED-01`). `scripts/check-spec-refs.sh` only accepts 
 Change an AC by adding a new row and marking the old one "Superseded by ...", never by rewriting it.
 API paths in this file are relative to `/api` (`POST /transfers` is served at `/api/transfers`).
 
-Status: **draft**. Stack and sign-in are settled (`docs/adr/0002`, `docs/adr/0003`); no row waits on a decision.
+Status: **implemented**. Every row that is not superseded has tests that carry its ID. Stack, sign-in and money are
+settled (`docs/adr/0002`, `docs/adr/0003`, `docs/adr/0004`); no row waits on a decision.
 
 ## Scope
 

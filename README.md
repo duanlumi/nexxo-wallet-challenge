@@ -72,6 +72,8 @@ Open decisions are listed as D-n until an ADR records them. None open.
   (`docs/adr/0002-stack-typescript-fastify-react-postgres.md`).
 - D-2 Sign-in: passkeys only, discoverable credentials, hashed server-side sessions
   (`docs/adr/0003-sign-in-with-passkeys.md`).
+- D-3 Money: USD in cents; test-money top-ups of $1.00 to $1,000.00, at most $5,000.00 per user per UTC day
+  (`docs/adr/0004-usd-and-test-money-top-up.md`).
 
 ## Authentication trade-offs
 
@@ -82,7 +84,7 @@ Passkeys only (`docs/adr/0003-sign-in-with-passkeys.md`).
   each sign-in; the server checks the signature, origin and RP ID against the stored public key. Session tokens are
   256-bit random values; only their SHA-256 is stored, in an `HttpOnly; Secure; SameSite=Lax` cookie.
 - Rate limits: sign-in is limited per client IP (the Fly.io proxy hop is trusted, `X-Forwarded-For` is not
-  otherwise) and per passkey (5 failures in 15 minutes).
+  otherwise) and per account, counted on its passkey's credential ID (one passkey per account; 5 failures in 15 minutes).
 - Cost: needs a browser and device with passkey support, and there is no account recovery yet. Someone who knows a
   passkey's credential ID can lock that account's sign-in for 15 minutes, without being able to sign in.
 - With more time: a second passkey per account, recovery codes, a session list with remote sign-out, a shared

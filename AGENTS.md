@@ -34,8 +34,8 @@ The three rules above come first. The rules below add to them and never override
   `python3 scripts/fingerprint.py check <path>...` verifies it. Files with YAML front matter
   (`---` on line 1, such as `.claude/agents/*.md`) carry the line as a YAML comment on line 2,
   because the front matter must start on line 1.
-- Log: `bash scripts/new-agent-log.sh <short-task-name>` creates a correctly named log file from
-  the template. Write it once, when the task is done. Log files are never edited after commit.
+- Log: `bash scripts/new-agent-log.sh <short-task-name> "<tool>" "<model ID>"` creates a correctly named log
+  file from the template (tool and model are optional; without them, fill them in by hand). Write it once, when the task is done. Log files are never edited after commit.
 - Commit: Conventional Commits subject (`feat(ledger): ...`, max 100 characters); the last line is
   `Agent: <tool> / <model>`.
 - Install the git hooks once: `git config core.hooksPath .githooks`. Never use `--no-verify`.
