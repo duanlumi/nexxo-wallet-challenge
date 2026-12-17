@@ -1,0 +1,305 @@
+/* nexxo-fp: 46dd8fea */
+/* Wallet styles: plain CSS, mobile-first, system font, colours from variables. */
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --fg: #16191e;
+  --muted: #4b5563;
+  --border: #cfd4dc;
+  --field-bg: #ffffff;
+  --accent: #1e4fd6;
+  --accent-fg: #ffffff;
+  --accent-hover: #1a44b8;
+  --error: #b42318;
+  --success: #05603a;
+  --focus: #0b5cad;
+  --radius: 0.6rem;
+  --gap: 1rem;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --surface: #181b21;
+    --fg: #e8eaed;
+    --muted: #b8bfca;
+    --border: #3a414c;
+    --field-bg: #0f1115;
+    --accent: #7aa7ff;
+    --accent-fg: #0b1220;
+    --accent-hover: #9bbcff;
+    --error: #ff9c92;
+    --success: #7ee2b0;
+    --focus: #9bc1ff;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+header {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 0;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0;
+}
+
+.stack {
+  display: grid;
+  gap: var(--gap);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.card + .card {
+  margin-top: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.error {
+  color: var(--error);
+  font-weight: 600;
+  min-height: 0;
+}
+
+.error:empty {
+  display: block;
+  margin: 0;
+}
+
+.status {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* Labelled fields */
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--fg);
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--error);
+  border-width: 2px;
+}
+
+input:disabled {
+  opacity: 0.7;
+}
+
+/* Buttons: at least 44px tall and wide */
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.6rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-fg);
+  background: var(--accent);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button.button-secondary {
+  color: var(--fg);
+  background: transparent;
+  border-color: var(--border);
+}
+
+button.button-secondary:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+/* Focus: always visible for keyboard users */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Wallet */
+.wallet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.handle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.balance {
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 0.15rem 0 0.5rem;
+}
+
+/* History */
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.history-main {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.history-main .counterparty {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.history-amount {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: end;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  justify-self: start;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.tag-in {
+  color: var(--success);
+}
+
+.tag-out {
+  color: var(--fg);
+}
+
+.history-more {
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+
+/* Row actions and sign-in buttons fill the card width on small screens */
+.card > button,
+.card form > button {
+  width: 100%;
+}
+
+.wallet-header > button {
+  width: auto;
+  flex-shrink: 0;
+}
+
+@media (min-width: 40rem) {
+  main {
+    padding: 2rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
