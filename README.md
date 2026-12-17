@@ -138,6 +138,19 @@ claims in `evals/README.md` that the repo did not back up yet:
 - A static check for floating point on the money path. I chose to add the check (now in CI) rather than reword the
   claim.
 
+Before closing, I asked for two more reviews of the repo itself (docs, spec, ADRs, skills, agent config, logs),
+again with no code review, and told the agent not to commit while it reviewed:
+
+- The first found 12 mismatches. The worst was the live line in this README: it still named release v2, while the
+  release v3 deploy had failed on a paused database. I added a card on Fly.io and resumed the database; another
+  session checked the live app again and updated the line. The rest were stale docs: the spec still marked
+  "draft", the `acceptance` skill written for email and passwords with a `qa-` prefix that handles refuse,
+  `evals/README.md` naming a superseded AC and claiming a review per task, ADR 0002 describing locks and `REVOKE`
+  differently from the code, and a brief-template example pointing at an ADR that does not exist.
+- The second review, after that session, confirmed the live line was fixed and the other ten were still open. I
+  then asked for all of them to be fixed, committed and pushed. Committed agent logs and ADRs stay as written, as
+  the append-only rule requires, so older logs still name models in mixed forms.
+
 **What the agents caught themselves.** In review, `lead` found a deadlock risk in a worker's ledger code and fixed
 it by locking accounts in id order. A worker's audit tests found an ordering bug in the chain check, which `lead`
 fixed. The main session noticed that the database URL with its password had been printed in
