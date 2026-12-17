@@ -91,4 +91,19 @@ expect "guard: file without fingerprint is flagged after write" 2 hook post "$R/
 python3 scripts/fingerprint.py fix src/new.ts >/dev/null
 expect "guard: fingerprinted file passes after write" 0 hook post "$R/src/new.ts"
 
+# --- static money check -------------------------------------------------------
+mf() { # one file at a time: drop the previous one first
+  git rm -q -r --cached --ignore-unmatch api >/dev/null; rm -rf api; mkdir -p "$(dirname "$1")"; printf '%b' "$2" > "$1"; git add "$1"; python3 scripts/check-money-float.py --all; }
+expect "money: bigint and digit strings pass" 0 mf api/src/money/m.ts '// never Number(x) or parseFloat\nconst a = BigInt(body.amount);\n'
+expect "money: parseFloat is blocked" 1 mf api/src/money/m.ts 'const a = parseFloat(body.amount);\n'
+expect "money: Number() is blocked" 1 mf api/src/money/m.ts 'const a = Number(row.balance);\n'
+expect "money: toFixed is blocked" 1 mf api/src/money/m.ts 'const s = (c / 100).toFixed(2);\n'
+expect "money: parseInt on an amount is blocked" 1 mf api/src/money/m.ts 'const a = parseInt(body.amount, 10);\n'
+expect "money: parseInt on a page limit passes" 0 mf api/src/money/m.ts 'const limit = Number.parseInt(raw, 10);\n'
+expect "money: amount field typed number is blocked" 1 mf api/src/money/m.ts 'type T = { amountCents: number };\n'
+expect "money: float SQL type is blocked" 1 mf api/migrations/9_x.sql 'CREATE TABLE t (amount double precision);\n'
+expect "money: exact numeric in SQL passes" 0 mf api/migrations/9_x.sql '-- a real comment\nDECLARE total numeric;\n'
+expect "money: Number() outside the money path passes" 0 mf api/src/auth/r.ts 'const n = Number(rows[0].n);\n'
+git rm -q --cached -r api >/dev/null; rm -rf api
+
 exit "$fail"

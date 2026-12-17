@@ -40,6 +40,8 @@ jobs:
         run: python3 scripts/fingerprint.py check --all
       - name: Hygiene
         run: bash scripts/check-repo-hygiene.sh --all
+      - name: No floating point on the money path
+        run: python3 scripts/check-money-float.py --all
       - name: Commit messages (Conventional Commits + Agent line)
         run: bash scripts/check-commit-msg.sh --range "${{ steps.base.outputs.sha }}..HEAD"
       - name: App commits cite acceptance criteria
