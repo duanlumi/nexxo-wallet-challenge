@@ -120,10 +120,26 @@ allowed all code work without asking. Logins, secrets, cost and destructive acti
 
 **Deployment.** I created the Fly.io account and logged in myself. I approved the cost: one shared-cpu-1x machine
 with 512 MB and the Managed Postgres Developer plan. The agents did the deploy, the live smoke test and the audit
-chain check.
+chain check. Billing on the Fly.io account is mine to manage; agents do not enter payment details.
+
+**Testing by hand.** I tested the app myself in a browser with a passkey. My manual test found that a sign-in
+error (a 429 from the rate limit) showed under the sign-up button. I chose to fix it at once: an agent added
+AC-WEB-06, wrote the failing test first, then fixed the screen.
+
+**Review.** I asked for a check of the repo against the Nexxo brief, with no code changes. That check found two
+claims in `evals/README.md` that the repo did not back up yet:
+
+- An independent review of the code that `lead` wrote without a second reviewer. I chose to run that review rather
+  than drop the claim. A fresh agent, kept away from the agent logs and commit messages, reviewed the auth and
+  money code against the spec. It found no critical issues and listed open findings, recorded in
+  `agent-log/20261217-080817-independent-review-auth-money.md`.
+- A static check for floating point on the money path. I chose to add the check (now in CI) rather than reword the
+  claim.
 
 **What the agents caught themselves.** In review, `lead` found a deadlock risk in a worker's ledger code and fixed
 it by locking accounts in id order. A worker's audit tests found an ordering bug in the chain check, which `lead`
 fixed. The main session noticed that the database URL with its password had been printed in
 tool output during the deploy. It rotated the password at once and stored the new URL as a Fly secret without
 printing it. The incident is recorded, without the secret, in the deploy agent log.
+An agent also noticed that the live machine was stopped every 5 minutes even with auto-stop off. That matches
+Fly.io's limit for accounts with no card on file, which only the account owner can lift.
