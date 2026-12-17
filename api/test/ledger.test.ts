@@ -72,7 +72,11 @@ async function rawSum(accountId: string): Promise<bigint> {
 }
 
 async function newUser(): Promise<string> {
-  return createUserAccount(pool, randomUUID());
+  // accounts.owner_id references users (0002_auth.sql), so the owner exists first.
+  const owner = await pool.query<{ id: string }>('INSERT INTO users (handle) VALUES ($1) RETURNING id', [
+    `u${randomUUID().replaceAll('-', '').slice(0, 20)}`,
+  ]);
+  return createUserAccount(pool, owner.rows[0]!.id);
 }
 
 /** Top-up: funding account to a user, in its own transaction. */

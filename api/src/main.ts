@@ -6,7 +6,7 @@ import { buildApp } from './server.ts';
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl);
-const app = await buildApp({ pool, logger: true });
+const app = await buildApp({ pool, logger: true, auth: { origin: config.origin, rpId: config.rpId } });
 
 async function shutdown(signal: string): Promise<void> {
   app.log.info({ signal }, 'shutting down');

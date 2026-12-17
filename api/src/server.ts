@@ -5,6 +5,9 @@ import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import type pg from 'pg';
+import fastifyCookie from '@fastify/cookie';
+import { authRoutes, type AuthConfig, type AuthLimits } from './auth/routes.ts';
+import { createAuthGuard } from './auth/session.ts';
 import { healthRoutes } from './routes/health.ts';
 
 export interface AppDeps {
@@ -12,15 +15,22 @@ export interface AppDeps {
   /** Folder with the built web app; skipped when it does not exist (tests, API-only development). */
   webDir?: string;
   logger?: boolean;
+  /** Passkey settings (config.origin, config.rpId). */
+  auth: AuthConfig;
+  /** Rate-limit overrides, for tests. */
+  authLimits?: AuthLimits;
 }
 
 export const WEB_DIR = path.join(import.meta.dirname, '..', '..', 'dist', 'web');
 
-export async function buildApp({ pool, webDir = WEB_DIR, logger = false }: AppDeps): Promise<FastifyInstance> {
+export async function buildApp({ pool, webDir = WEB_DIR, logger = false, auth, authLimits }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger });
+  await app.register(fastifyCookie);
+  const requireAuth = createAuthGuard(pool);
   await app.register(
     async (api) => {
       healthRoutes(api, pool);
+      await authRoutes(api, pool, auth, requireAuth, authLimits);
     },
     { prefix: '/api' },
   );
