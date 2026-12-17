@@ -16,7 +16,8 @@ primary_region = "sin"
 [http_service]
   internal_port = 3000
   force_https = true
-  auto_stop_machines = "stop"
+  # Never stop the only machine: a stopped machine made the live URL return 503 until it started again.
+  auto_stop_machines = "off"
   auto_start_machines = true
   min_machines_running = 1
 
@@ -26,6 +27,11 @@ primary_region = "sin"
     interval = "15s"
     timeout = "5s"
     grace_period = "20s"
+
+# Restart the app even when its process exits with code 0 (the default policy only restarts on failure).
+[[restart]]
+  policy = "always"
+  retries = 10
 
 [deploy]
   strategy = "rolling"
