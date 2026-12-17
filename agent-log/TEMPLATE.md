@@ -17,6 +17,10 @@
 
 - `<command>` → exit <code>
 
+## Parallel
+
+<optional: agents that ran at the same time, their briefs, the files each owned>
+
 ## Where the human stepped in
 
 <optional: decisions the human made or corrected>

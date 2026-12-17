@@ -29,3 +29,20 @@ commit line), and judges how their output is checked. Rules that only live in a 
 
 - Prompt-only rules: cheaper, but no evidence they were followed.
 - One agent sequentially: simpler, but the test asks for parallel agents.
+
+## Follow-up 2026-12-17
+
+Claude Code lets a subagent start subagents (default depth three below the main session; `Agent` tool, formerly
+`Task`), per https://code.claude.com/docs/en/sub-agents, read 2026-12-17. So `lead` runs the `worker`s itself and
+reviews them; `worker` has no `Agent` tool, which stops nesting there. Choice of agent: the table in `AGENTS.md`
+("Who gets the task") plus each agent's `description`.
+
+## Follow-up 2026-12-17 (skills)
+
+Four skills carry the repeatable procedures: `spec-update`, `agent-log`, `acceptance`, `deploy`
+(`.claude/skills/`). They are procedures, not gates: every rule they rely on stays in `AGENTS.md` and is enforced by
+`scripts/`, because other agent tools do not read Claude Code skills. `lead` gets the `Skill` tool and has
+`agent-log` preloaded (the `skills` field injects the full skill at startup); `worker` keeps its fixed tool list and
+logs with `scripts/new-agent-log.sh`. Source: https://code.claude.com/docs/en/sub-agents and
+https://code.claude.com/docs/en/skills, read 2026-12-17. Skill front matter must start on line 1, so the fingerprint
+is a YAML comment on line 2, as for agent files.

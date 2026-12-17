@@ -18,7 +18,7 @@ Rules:
 - Write the test that carries the AC ID first, then the code. No stubs, mocks or TODOs in running code.
 - Money: integer minor units only, no floating point; every money write takes an idempotency key.
 - Unclear, missing or impossible: stop and return a question. If you cannot finish, report `BLOCKED` and why.
-- Do not commit or push.
+- Do not start other agents. Do not commit or push.
 
 Final report: files changed (paths); check commands with real exit codes; what is not done; questions.
 Report only what you observed.

@@ -70,8 +70,33 @@ The three rules above come first. The rules below add to them and never override
 ### Agent roles and parallel work
 
 - The main session orchestrates: scope, design, decisions, final review, commits.
-- `lead` (`.claude/agents/lead.md`) splits work into briefs, reviews worker output, debugs.
+- `lead` (`.claude/agents/lead.md`) splits work into briefs, runs workers, reviews their output, debugs.
 - `worker` (`.claude/agents/worker.md`) does one fully specified brief. No brief, no work.
 - Every brief uses `docs/agents/brief-template.md`. Parallel workers never own the same file;
   the brief lists the files the worker may touch.
 - Only the main session commits and pushes.
+
+Who gets the task:
+
+| Signal | Goes to |
+|---|---|
+| Files to change, AC IDs and the check command are all known | `worker` |
+| Someone must read the spec or the code to know what to change | `lead` |
+| A feature or AC group that splits into several files | `lead` (writes briefs, runs workers in parallel) |
+| A failing test or bug whose cause is not known | `lead` |
+| Reviewing a worker's output | `lead`, never the worker that wrote it |
+| Architecture, spec changes, trade-offs, new dependencies | main session (not delegated) |
+| One-line fix the main session already understands | main session |
+
+Flow: main session → `lead` → parallel `worker`s → `lead` reviews → main session checks and commits.
+Nesting stops there: a `worker` never starts another agent (it has no `Agent` tool).
+
+Skills (`.claude/skills/`) are procedures for Claude Code; the rules stay in this file and in `scripts/`, so an
+agent in any other tool follows the same rules without them.
+
+| Work | Skill | Used by |
+|---|---|---|
+| New or changed behaviour, settling a D-n decision | `spec-update` | main session, `lead` |
+| End of every task (rule 2) | `agent-log` | main session, `lead` (`worker` uses `scripts/new-agent-log.sh` as its brief says) |
+| End-to-end check of a running app | `acceptance` | main session, `lead` |
+| Shipping to the live URL | `deploy` | main session only |
