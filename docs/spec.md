@@ -85,4 +85,5 @@ Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin
 | AC-WEB-03 | Dollar input such as `10`, `10.5` or `10.50` becomes the cents string `"1050"` by string handling only (no floating point); more than two decimals, signs, exponents, separators or empty input are refused before sending. |
 | AC-WEB-04 | Each top-up or send attempt gets one random `Idempotency-Key`; a network retry of that attempt reuses the key, and a new attempt gets a new key. After success the balance and history refresh. |
 | AC-WEB-05 | History lists entries newest first with direction, amount, counterparty (or "Top-up"), local time and balance after, and loads older entries on request. |
+| AC-WEB-06 | On the signed-out screen, an error from sign-up is shown only in the "Create a wallet" card and an error from sign-in only under the "Sign in with a passkey" button, so a 429 from sign-in never appears under the sign-up button. Starting either action clears both errors. |
 
