@@ -86,4 +86,40 @@ Passkeys only (`docs/adr/0003-sign-in-with-passkeys.md`).
 
 ## Where I stepped in
 
-Filled in as the build goes.
+Agents wrote all of the code, tests, spec and docs. I set the rules, made the decisions, and did the steps an agent
+must not do on its own. Each step is also recorded under "Where the human stepped in" in the matching
+`agent-log/` file.
+
+**Process.** I asked the agents to carry over the process and gates from an earlier project of mine (AGENTS.md
+rules, lead/worker roles, briefs, fingerprint and commit-line checks as hooks and CI, an append-only agent log). I
+asked how agents choose between `lead` and `worker`, and had them check how nesting works before changing anything.
+I kept the skill set small (four skills) and left `worker` unchanged.
+
+**Decisions.** I made every decision that shapes the product, choosing from options the agents laid out with their
+trade-offs:
+
+- D-1 stack: TypeScript, Fastify, React and PostgreSQL on Fly.io ([ADR 0002](docs/adr/0002-stack-typescript-fastify-react-postgres.md)).
+- D-2 sign-in: passkeys only ([ADR 0003](docs/adr/0003-sign-in-with-passkeys.md)).
+- Money: USD in cents, top-ups of $1.00 to $1,000.00, at most $5,000.00 per user per UTC day
+  ([ADR 0004](docs/adr/0004-usd-and-test-money-top-up.md)).
+
+**Permissions.** Agents do not widen their own permissions. I added the command allowlist in
+`.claude/settings.json` by hand. I then allowed the main session to commit and push finished AC groups. Later I
+allowed all code work without asking. Logins, secrets, cost and destructive actions still came back to me.
+
+**Corrections.**
+
+- An agent said the GitHub repo had no remote yet. I pointed out that it was already created and connected.
+- I changed my git email to my GitHub no-reply address and had the agents rewrite the commits. The pre-push hook
+  blocked the force push that this needed. I chose to keep the first commit as it was (old email) and rebase the
+  rest on top of it, rather than turn off the hook.
+
+**Deployment.** I created the Fly.io account and logged in myself. I approved the cost: one shared-cpu-1x machine
+with 512 MB and the Managed Postgres Developer plan. The agents did the deploy, the live smoke test and the audit
+chain check.
+
+**What the agents caught themselves.** In review, `lead` found a deadlock risk in a worker's ledger code and fixed
+it by locking accounts in id order. A worker's audit tests found an ordering bug in the chain check, which `lead`
+fixed. The main session noticed that the database URL with its password had been printed in
+tool output during the deploy. It rotated the password at once and stored the new URL as a Fly secret without
+printing it. The incident is recorded, without the secret, in the deploy agent log.
