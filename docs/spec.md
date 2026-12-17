@@ -5,11 +5,11 @@ Single source of truth for behaviour. Every AC has an ID; tests carry the ID in 
 IDs they cover (`Covers: AC-LED-01`). `scripts/check-spec-refs.sh` only accepts IDs that appear as table rows below.
 Change an AC by adding a new row and marking the old one "Superseded by ...", never by rewriting it.
 
-Status: **draft**. The rows marked *Pending decision* wait on the decisions listed in the README.
+Status: **draft**. Stack and sign-in are settled (`docs/adr/0002`, `docs/adr/0003`); no row waits on a decision.
 
 ## Scope
 
-Users sign up, hold a balance in one currency, send money to other users by email or handle, and see their history.
+Users sign up, hold a balance in one currency, send money to other users by handle, and see their history.
 Balances come from a double-entry ledger. A seeded "funding" account lets a new user top up test money.
 
 Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin UI.
@@ -48,4 +48,7 @@ Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin
 | AC-AUTH-02 | The user identity comes from the server-side session only, never from a request parameter. |
 | AC-AUTH-03 | Sessions are random, at least 128 bits, stored hashed on the server, sent in an `HttpOnly; Secure; SameSite=Lax` cookie, and revocable on sign-out. |
 | AC-AUTH-04 | Sign-in attempts are rate limited per account and per IP. |
-| AC-AUTH-05 | *Pending decision (README, D-2):* the sign-in method and its credential storage. |
+| AC-AUTH-05 | *Pending decision (README, D-2):* the sign-in method and its credential storage. *Superseded by AC-AUTH-06, AC-AUTH-07, AC-AUTH-08.* |
+| AC-AUTH-06 | Sign-up takes a handle (3 to 30 characters of `a-z`, `0-9`, `_`) and registers a passkey (WebAuthn, discoverable credential, user verification required). The server stores only the credential ID, public key, signature counter and transports; no password or shared secret. A handle already taken returns 409 and writes nothing. |
+| AC-AUTH-07 | Sign-in uses a discoverable passkey without typing a handle. Each attempt gets a server-stored random challenge of 32 bytes, accepted once within 5 minutes. A response with a wrong, reused or expired challenge, a wrong origin or RP ID, or an invalid signature returns 401 and creates no session. |
+| AC-AUTH-08 | A sign-in whose signature counter is non-zero and not greater than the stored counter returns 401 and creates no session (cloned authenticator). |

@@ -10,7 +10,7 @@ How agent-written code is checked before it is trusted. Each layer names the ACs
 | Ledger invariants | Property test: random sequences of transfers keep every entry balanced and every balance equal to the sum of its postings (AC-LED-02, AC-LED-03). | CI |
 | Idempotency and concurrency | Same key retried N times moves money once; N parallel transfers from one account never overdraw it (AC-TRF-01, AC-TRF-02). | CI |
 | Audit chain | Tampering with any audit row is detected by verify (AC-AUD-01). | CI |
-| Auth | 401/403 on every protected route, session cookie flags, rate limit (AC-AUTH-01 to 04). | CI |
+| Auth | 401/403 on every protected route, session cookie flags, rate limit (AC-AUTH-01 to 04); passkey sign-up and sign-in with a software authenticator, including wrong, reused or expired challenge, wrong origin, bad signature and replayed counter (AC-AUTH-06 to 08). | CI |
 | Static money check | No floating-point types or `parseFloat`/`Number()` on amount fields in the diff. | CI |
 | End to end | Sign up, top up, send, see history on the deployed app. | Before submission |
 | Independent review | A fresh agent reviews each merged task against its brief and ACs, without the author's reasoning. | Per task |

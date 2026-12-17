@@ -8,7 +8,7 @@ Status: **scaffold**. Process, gates and spec are in place; the app is not writt
 
 ## Run it
 
-Not yet: one command (`docker compose up`) once the stack is chosen (D-1).
+Not yet: one command, `docker compose up` (app + PostgreSQL), once the app is written.
 
 ## Scope
 
@@ -26,14 +26,23 @@ cards, multiple currencies, KYC, admin.
 
 ## Decisions
 
-Open decisions are listed as D-n until an ADR records them.
+Open decisions are listed as D-n until an ADR records them. None open.
 
-- D-1 Stack (frontend, backend, database, hosting).
-- D-2 Sign-in method and credential storage.
+- D-1 Stack: TypeScript, Fastify, React (Vite), PostgreSQL, one container on Fly.io
+  (`docs/adr/0002-stack-typescript-fastify-react-postgres.md`).
+- D-2 Sign-in: passkeys only, discoverable credentials, hashed server-side sessions
+  (`docs/adr/0003-sign-in-with-passkeys.md`).
 
 ## Authentication trade-offs
 
-Written once D-2 is decided.
+Passkeys only (`docs/adr/0003-sign-in-with-passkeys.md`).
+
+- Why: one-tap sign-in that resists phishing, and the server holds no secret that could sign anyone in.
+- Cryptography: the private key stays on the user's authenticator and signs a fresh 32-byte server challenge on
+  each sign-in; the server checks the signature, origin and RP ID against the stored public key. Session tokens are
+  256-bit random values; only their SHA-256 is stored, in an `HttpOnly; Secure; SameSite=Lax` cookie.
+- Cost: needs a browser and device with passkey support, and there is no account recovery yet.
+- With more time: a second passkey per account, recovery codes, a session list with remote sign-out.
 
 ## Where I stepped in
 
