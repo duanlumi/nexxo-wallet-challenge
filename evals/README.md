@@ -14,6 +14,7 @@ How agent-written code is checked before it is trusted. Each layer names the ACs
 | Auth | 401/403 on every protected route, session cookie flags, rate limit (AC-AUTH-01 to 04); passkey sign-up and sign-in with a software authenticator, including wrong, reused or expired challenge, wrong origin, bad signature and replayed counter (AC-AUTH-06 to 08). | CI |
 | Static money check | No `parseFloat`, `Number()`, `toFixed` or Math rounding on the money path, no `parseInt` on amounts, no amount field typed `number`, no floating-point SQL type (`scripts/check-money-float.py`, with self-tests in `scripts/test-gates.sh`). | CI |
 | End to end | Sign up, top up, send, see history on the deployed app (`node evals/live-smoke.ts`, software passkey). | After each deploy |
+| Manual test | A person follows the step-by-step script in `docs/testing.md` on the local or live app. | Before submitting |
 | Independent review | A fresh agent reviews each merged task against its brief and ACs, without the author's reasoning. | Per task |
 
 API tests live in `api/test/`, web tests next to their modules in `web/src/`; this folder holds cross-cutting evals

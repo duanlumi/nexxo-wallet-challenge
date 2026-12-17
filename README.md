@@ -5,7 +5,8 @@ A small wallet: users hold a balance, send money to each other and see their his
 ledger. Built for the Nexxo technical test, AI first: agents write the code, under the rules in `AGENTS.md`.
 
 **Live:** https://nexxo-wallet-challenge.fly.dev (commit `04c4fdd`, Fly.io release v2, Singapore, Managed PostgreSQL).
-Sign up needs a browser with passkey support (current Chrome, Safari, Edge or Firefox).
+Sign up needs a browser with passkey support (current Chrome, Safari, Edge or Firefox). No passkey device? Chrome's
+virtual authenticator works: see [docs/testing.md](docs/testing.md).
 
 Status: **feature complete and deployed**. Sign up and sign in with a passkey, top up test dollars, send
 money by handle, see history. Every acceptance criterion in `docs/spec.md` has tests that carry its ID.
@@ -31,6 +32,9 @@ npm run dev:api    # API on :3000
 npm run dev:web    # web app on :5173, proxies /api
 npm run check      # type-check, tests, build: what CI runs
 ```
+
+To test by hand: [docs/testing.md](docs/testing.md) has the passkey setup, a step-by-step script with the AC each
+step shows, the audit chain check and how to reset the local database.
 
 ## Scope
 
