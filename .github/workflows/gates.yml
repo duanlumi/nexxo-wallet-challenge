@@ -46,3 +46,37 @@ jobs:
         run: bash scripts/check-spec-refs.sh --range "${{ steps.base.outputs.sha }}..HEAD"
       - name: agent-log is append-only
         run: bash scripts/check-agent-log.sh --range "${{ steps.base.outputs.sha }}..HEAD"
+
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: wallet
+          POSTGRES_PASSWORD: wallet_local
+          POSTGRES_DB: wallet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wallet -d wallet"
+          --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://wallet:wallet_local@localhost:5432/wallet
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Tests (AC IDs in test names)
+        run: npm test
+      - name: Build web app
+        run: npm run build

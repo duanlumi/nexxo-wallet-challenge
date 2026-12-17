@@ -4,11 +4,28 @@
 A small wallet: users hold a balance, send money to each other and see their history, backed by a double-entry
 ledger. Built for the Nexxo technical test, AI first: agents write the code, under the rules in `AGENTS.md`.
 
-Status: **scaffold**. Process, gates and spec are in place; the app is not written yet.
+Status: **scaffold**. Process, gates, spec and the project skeleton (health check, migrations, CI) are in place;
+the wallet features are not written yet.
 
 ## Run it
 
-Not yet: one command, `docker compose up` (app + PostgreSQL), once the app is written.
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:3000. Health check: http://localhost:3000/api/health.
+
+Development (Node.js 26, Docker):
+
+```bash
+npm install
+docker compose up -d db
+cp .env.example .env
+npm run migrate
+npm run dev:api    # API on :3000
+npm run dev:web    # web app on :5173, proxies /api
+npm run check      # type-check, tests, build: what CI runs
+```
 
 ## Scope
 

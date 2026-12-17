@@ -4,6 +4,7 @@
 Single source of truth for behaviour. Every AC has an ID; tests carry the ID in their names; app commits list the
 IDs they cover (`Covers: AC-LED-01`). `scripts/check-spec-refs.sh` only accepts IDs that appear as table rows below.
 Change an AC by adding a new row and marking the old one "Superseded by ...", never by rewriting it.
+API paths in this file are relative to `/api` (`POST /transfers` is served at `/api/transfers`).
 
 Status: **draft**. Stack and sign-in are settled (`docs/adr/0002`, `docs/adr/0003`); no row waits on a decision.
 
@@ -13,6 +14,13 @@ Users sign up, hold a balance in US dollars, send money to other users by handle
 Balances come from a double-entry ledger. A seeded "funding" account lets a new user top up test money.
 
 Out of scope: real payment rails, card data, multiple currencies, FX, KYC, admin UI.
+
+## Operations
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-OPS-01 | `GET /health` needs no sign-in and returns 200 `{"status":"ok"}` when the database answers `SELECT 1`, and 503 `{"status":"unavailable"}` when it does not. |
+| AC-OPS-02 | `npm run migrate` applies each `api/migrations/*.sql` file once, in filename order, each in its own transaction, and records it in `schema_migrations`; a second run applies nothing. A failing file is rolled back, no later file runs, and the command exits non-zero. |
 
 ## Ledger
 

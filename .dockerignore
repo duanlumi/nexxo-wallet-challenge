@@ -1,0 +1,12 @@
+# nexxo-fp: a755c54a
+node_modules
+dist
+.git
+.github
+.githooks
+.claude
+agent-log
+docs
+evals
+.env
+.env.*

@@ -7,7 +7,7 @@ Copy this for every task handed to a `worker`. A brief with a missing section is
 - **Inputs:** paths to read (spec section, ADR, existing modules).
 - **Outputs:** the exact paths the worker may create or change. Parallel briefs never share a path.
 - **ACs:** the AC IDs from `docs/spec.md` this task implements; tests carry these IDs in their names.
-- **Check command:** the command that must exit 0, for example `pnpm test -- ledger` (and the lint/type check).
+- **Check command:** the command that must exit 0, for example `npm run typecheck && npx vitest run api/test/ledger` (database: `docker compose up -d db`).
 - **Out of scope:** what not to touch or decide (spec, ADRs, other modules, dependencies to add).
 - **When unclear:** stop and return the question; do not guess.
 
@@ -17,6 +17,6 @@ Copy this for every task handed to a `worker`. A brief with a missing section is
 - **Inputs:** `docs/spec.md` (Ledger), `docs/adr/0002-money-model.md`.
 - **Outputs:** `<ledger module path>`, `<ledger test path>`.
 - **ACs:** AC-LED-01, AC-LED-02, AC-LED-03.
-- **Check command:** `<test command> -- ledger` exits 0; no `float`/`Number(` on amounts in the diff.
+- **Check command:** `npm run typecheck && npx vitest run api/test/ledger` exits 0; no `float`/`Number(` on amounts in the diff.
 - **Out of scope:** HTTP layer, auth, schema migrations other than the ledger tables.
 - **When unclear:** stop and ask (for example: overdraft allowed or not).

@@ -41,3 +41,22 @@ vite 8.4.4, vitest 5.1.2, @fastify/static 11.0.0, @fastify/cookie 11.1.6, @fasti
   ledger poorly, and the frontend/backend boundary is blurred.
 - Go API with a React frontend: shows a second language, but types are kept twice and more code fits less well in
   the time box.
+
+## Follow-up 2026-12-17 (project setup)
+
+Set up in step 0, before any feature work:
+
+- Node.js 26 (LTS) runs the API's TypeScript directly with its built-in type stripping, so the API has no build
+  step. Only erasable syntax is allowed (`erasableSyntaxOnly`: no enums, namespaces or parameter properties) and
+  relative imports carry the `.ts` extension. TypeScript 7 type-checks (`npm run typecheck`); Vite builds the web app.
+- One npm package at the root, folders `api/` and `web/`. Every runtime dependency the ADRs name is installed up
+  front (including `@fastify/cookie`, `@fastify/rate-limit` and `@simplewebauthn/*`), so parallel workers never edit
+  `package.json` or the lockfile.
+- The API is served under `/api`; the built web app is served from `/` by the same Fastify process.
+- PostgreSQL 18 (`postgres:18-alpine`), the same image locally and in CI. `pg` returns `BIGINT` as a string, which
+  the money code turns into `bigint`, never `Number`.
+- Tests: each test run creates a fresh database, migrates it and drops it at the end.
+
+Versions checked on the npm registry and Docker Hub 2026-12-17: typescript 7.0.2 (Apache-2.0),
+@vitejs/plugin-react 6.3.1, @types/node 26.6.12, @types/pg 8.23.1, @types/react 19.3.4, @types/react-dom 19.3.0,
+react-dom 19.3.1 (all MIT); images `node:26-slim`, `postgres:18-alpine`.
